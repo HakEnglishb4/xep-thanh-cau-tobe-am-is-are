@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nghe và Xếp Từ (Luyện Câu Cơ Bản)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* New Playground Fun theme */
+            --primary-color: #3498db; /* Blue */
+            --primary-dark: #2980b9;
+            --accent-color: #f1c40f; /* Yellow */
+            --secondary-color: #2ecc71; /* Green */
+            --background-gradient: linear-gradient(135deg, #aed6f1 0%, #d5f5e3 100%); /* Light blue to light green */
+            --container-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #2c3e50; /* Dark Blue-Gray */
+            --light-text: #7f8c8d; /* Gray */
+            --success-color: #27ae60; /* Green */
+            --error-color: #e74c3c; /* Red */
+            --border-color: #ecf0f1;
+            --light-bg-highlight: #e8f6fd;
+            --word-tile-bg: #fff;
+            --word-tile-border: #bdc3c7;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-gradient);
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            overflow: auto; /* Allow scrolling if content is long */
+            color: var(--text-color);
+        }
+        #effect-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        #game-container {
+            text-align: center;
+            background: var(--container-bg);
+            backdrop-filter: blur(2px);
+            padding: 25px 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 95%;
+            max-width: 680px;
+            position: relative;
+            border: 2px solid #fff;
+            z-index: 1;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(28px, 6vw, 40px);
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        p {
+            font-size: clamp(16px, 4.2vw, 18px);
+            line-height: 1.6;
+            margin-top: 0;
+        }
+        #vietnamese-translation {
+            font-size: clamp(18px, 5vw, 22px);
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin: 20px 0 10px 0;
+            padding: 10px 15px;
+            background-color: var(--light-bg-highlight);
+            border-radius: 12px;
+            min-height: 30px;
+            user-select: none;
+        }
+        .word-container {
+            min-height: 50px;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .target-area {
+            background-color: #ecf0f1;
+            border: 2px dashed var(--primary-color);
+        }
+        .source-area {
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            padding: 15px 10px;
+        }
+        .word-tile {
+            padding: 8px 15px;
+            background-color: var(--word-tile-bg);
+            border: 2px solid var(--word-tile-border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: 600;
+            color: var(--text-color);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.15s, background-color 0.15s;
+            user-select: none;
+        }
+        .word-tile:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        .target-area .word-tile {
+            background-color: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-dark);
+        }
+
+        /* Initial Screen Styles */
+        input[type="text"] {
+            padding: 14px 20px;
+            font-size: clamp(16px, 4.5vw, 18px);
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            display: block;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            background-color: #FFF;
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: clamp(15px, 4.2vw, 17px);
+            cursor: pointer;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+        }
+        .btn-play { background-color: var(--secondary-color); }
+        .btn-play:hover:not(:disabled) { background-color: #27ae60; box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4); transform: translateY(-2px); }
+        .btn-check { background-color: var(--primary-color); }
+        .btn-check:hover:not(:disabled) { background-color: var(--primary-dark); box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4); transform: translateY(-2px); }
+        .btn-clear { background-color: var(--accent-color); color: var(--text-color); }
+        .btn-clear:hover:not(:disabled) { background-color: #f39c12; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4); transform: translateY(-2px); }
+        .btn-reset { background-color: var(--light-text); }
+        .btn-reset:hover:not(:disabled) { background-color: #95a5a6; box-shadow: 0 4-5px rgba(127, 140, 141, 0.4); transform: translateY(-2px); }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        .progress-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--light-bg-highlight);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-top: 20px;
+        }
+        .progress-display p {
+            font-size: clamp(18px, 4.5vw, 20px);
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+        #result {
+            font-size: clamp(16px, 4.2vw, 19px);
+            font-weight: 600;
+            margin-top: 15px;
+            min-height: 27px;
+        }
+        .particle { /* Bubble effect CSS remains the same */
+            position: absolute;
+            bottom: -50px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            animation: bubble-rise 4s ease-in-out forwards;
+        }
+        @keyframes bubble-rise {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(var(--x-end)) scale(1.5); opacity: 0; }
+        }
+        .modal { /* Modal CSS remains the same */
+            display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.7); align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background-color: #fff; color: var(--text-color); margin: auto; padding: 20px; border: 2px solid var(--border-color);
+            width: 90%; max-width: 600px; border-radius: 16px; max-height: 80vh; overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .modal-content h2 { color: var(--primary-dark); font-family: 'Fredoka', sans-serif; }
+        .modal-content ul { list-style: none; padding: 0; }
+        .modal-content li { 
+            background: var(--light-bg-highlight); 
+            border-radius: 8px; 
+            padding: 15px; 
+            margin-bottom: 12px; 
+            text-align: left; 
+            border-left: 5px solid var(--error-color);
+            font-size: 16px;
+        }
+        .modal-content li strong { color: var(--success-color); font-weight: 700; }
+        .modal-content li em { display: block; margin-top: 5px; color: var(--light-text); font-size: 14px; }
+        .close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .error-message {
+            color: var(--error-color);
+            font-weight: 600;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+        .final-score h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--secondary-color);
+            font-size: 45px;
+            margin-bottom: 5px;
+        }
+        .final-score p {
+            font-size: 20px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div id="effect-container"></div>
+    <div id="game-container">
+        <h1>Nghe và Xếp Từ (Luyện Câu Cơ Bản)</h1>
+        <p>Please enter your name to start. (Vui lòng nhập tên của bạn để bắt đầu.)</p>
+        <input type="text" id="playerNameInput" placeholder="Your Name">
+        <p id="name-error" class="error-message"></p>
+        <button class="btn-check" onclick="submitName()">Start Game</button>
+    </div>
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeReviewModal()">&times;</span>
+            <h2>Xem lại lỗi sai (Review Mistakes)</h2>
+            <p>Dưới đây là các câu bạn đã xếp sai hoặc bỏ qua. Hãy ghi nhớ để rút kinh nghiệm nhé!</p>
+            <ul id="mistakeList"></ul>
+        </div>
+    </div>
+    <script>
+        const sentences = [
+            // --- Existing Sentences (56 total) ---
+            { en: "Lucy and Ben are in the garden.", vi: "Lucy và Ben đang ở trong vườn." },
+            { en: "My father is a taxi driver.", vi: "Bố tôi là một tài xế taxi." },
+            { en: "The cat is under the table.", vi: "Con mèo đang ở dưới cái bàn." },
+            { en: "Tom and I are good friends.", vi: "Tom và tôi là bạn tốt." },
+            { en: "This book isn't interesting.", vi: "Cuốn sách này không thú vị." },
+            { en: "The children are at the playground.", vi: "Những đứa trẻ đang ở sân chơi." },
+            { en: "We are late for class.", vi: "Chúng tôi bị muộn học." },
+            { en: "Mary and Susan aren't busy now.", vi: "Mary và Susan hiện tại không bận." },
+            { en: "Your brother isn't very tall.", vi: "Anh trai/Em trai của bạn không cao lắm." },
+            { en: "Are they at home today? Yes, they are.", vi: "Hôm nay họ có ở nhà không? Có." },
+            { en: "Where is my red pencil?", vi: "Bút chì màu đỏ của tôi ở đâu?" },
+            { en: "These chairs are new.", vi: "Những chiếc ghế này là mới." },
+            { en: "Some students are in the library.", vi: "Một số học sinh đang ở trong thư viện." },
+            { en: "The food in that café is delicious.", vi: "Đồ ăn trong quán cà phê đó rất ngon." },
+            { en: "Peter isn't from Canada.", vi: "Peter không phải đến từ Canada." },
+            { en: "You aren't very polite.", vi: "Bạn không lịch sự lắm." },
+            { en: "The boys are in the schoolyard.", vi: "Các cậu bé đang ở sân trường." },
+            { en: "Hoa isn't from Hanoi.", vi: "Hoa không phải đến từ Hà Nội." },
+            { en: "Mr Brown is my science teacher.", vi: "Thầy Brown là giáo viên khoa học của tôi." },
+            { en: "The shop assistant is very kind.", vi: "Nhân viên bán hàng rất tử tế." },
+            { en: "Is the dog in the garden? No, it isn't.", vi: "Con chó có ở trong vườn không? Không." },
+            { en: "There are some apples on the table.", vi: "Có vài quả táo trên bàn." },
+            { en: "What is your favourite colour?", vi: "Màu yêu thích của bạn là gì?" },
+            { en: "My sister’s hair is long and curly.", vi: "Tóc của chị/em gái tôi dài và xoăn." },
+            { en: "The water is too cold to swim.", vi: "Nước quá lạnh để bơi." },
+            { en: "Bananas are yellow and sweet.", vi: "Chuối thì màu vàng và ngọt." },
+            { en: "When is your birthday?", vi: "Sinh nhật của bạn là khi nào?" },
+            { en: "Lucas is an engineer.", vi: "Lucas là một kỹ sư." },
+            { en: "Maria isn't a nurse.", vi: "Maria không phải là một y tá." },
+            { en: "David is in the living room.", vi: "David đang ở trong phòng khách." },
+            { en: "What are those people doing?", vi: "Những người kia đang làm gì?" },
+            { en: "Jenny is writing an email.", vi: "Jenny đang viết một email." },
+            { en: "Why are you so tired today?", vi: "Tại sao hôm nay bạn lại mệt mỏi như vậy?" },
+            { en: "They are waiting for the bus.", vi: "Họ đang đợi xe buýt." },
+            { en: "Thomas isn't at work today.", vi: "Hôm nay Thomas không đi làm." },
+            { en: "The twins are very noisy.", vi: "Hai chị em sinh đôi rất ồn ào." },
+            { en: "Anna is washing the dishes.", vi: "Anna đang rửa chén." },
+            { en: "Where is he? I can't see him.", vi: "Anh ấy ở đâu? Tôi không thể thấy anh ấy." },
+            { en: "Michael and Laura aren't in class.", vi: "Michael và Laura không có trong lớp." },
+            { en: "What is your father’s job?", vi: "Nghề nghiệp của bố bạn là gì?" },
+            { en: "You and Tom are very lucky.", vi: "Bạn và Tom rất may mắn." },
+            { en: "Emma isn't a lawyer.", vi: "Emma không phải là một luật sư." },
+            { en: "My art teacher is from Italy.", vi: "Giáo viên mỹ thuật của tôi đến từ Ý." },
+            { en: "Sophie is my best friend.", vi: "Sophie là bạn thân nhất của tôi." },
+            { en: "There aren't any cats in the kitchen.", vi: "Không có con mèo nào trong bếp." },
+            { en: "What are they cooking? Pasta.", vi: "Họ đang nấu món gì vậy? Mì ống (Pasta)." },
+            { en: "Tokyo is a very big city.", vi: "Tokyo là một thành phố rất lớn." },
+            { en: "Robert is a pilot.", vi: "Robert là một phi công." },
+            { en: "Lisa and John aren't from Japan.", vi: "Lisa và John không phải đến từ Nhật Bản." },
+            { en: "What time is your English class?", vi: "Lớp tiếng Anh của bạn lúc mấy giờ?" },
+            { en: "The girl’s dress isn't red.", vi: "Chiếc váy của cô gái không phải màu đỏ." },
+            { en: "What colour are your shoes? Black.", vi: "Giày của bạn màu gì? Màu đen." },
+            { en: "The car is fast and expensive.", vi: "Chiếc ô tô này nhanh và đắt tiền." },
+            { en: "Mr Harris’s son is very clever.", vi: "Con trai của ông Harris rất thông minh." },
+            { en: "Why is your sister angry?", vi: "Tại sao chị/em gái bạn lại tức giận?" },
+            { en: "Some letters are on the teacher’s desk.", vi: "Một số lá thư/chữ cái nằm trên bàn giáo viên." },
+            
+            // --- New Sentences (56 total) ---
+            { en: "Tom and Harry are brothers.", vi: "Tom và Harry là anh em." },
+            { en: "My mother is at the supermarket.", vi: "Mẹ tôi đang ở siêu thị." },
+            { en: "The dog is in the garden.", vi: "Con chó đang ở trong vườn." },
+            { en: "We are very happy today.", vi: "Hôm nay chúng tôi rất vui." },
+            { en: "This phone isn't cheap.", vi: "Chiếc điện thoại này không rẻ." },
+            { en: "The students are in the classroom.", vi: "Các học sinh đang ở trong lớp học." },
+            { en: "I am ready for the test.", vi: "Tôi đã sẵn sàng cho bài kiểm tra." },
+            { en: "My cousins aren't at home now.", vi: "Các anh chị em họ của tôi hiện không có nhà." },
+            { en: "Your sister isn't in her room.", vi: "Chị/em gái của bạn không có trong phòng." },
+            { en: "Are they from Spain? Yes, they are.", vi: "Họ có đến từ Tây Ban Nha không? Có." },
+            { en: "Where is my blue notebook?", vi: "Quyển sổ màu xanh của tôi ở đâu?" },
+            { en: "The shoes are under the bed.", vi: "Đôi giày đang ở dưới gầm giường." },
+            { en: "Some teachers are in the meeting room.", vi: "Một số giáo viên đang ở trong phòng họp." },
+            { en: "The milk is in the fridge.", vi: "Sữa đang ở trong tủ lạnh." },
+            { en: "Helen isn't my classmate.", vi: "Helen không phải là bạn cùng lớp của tôi." },
+            { en: "We aren't tired after school.", vi: "Chúng tôi không mệt sau giờ học." },
+            { en: "The boys are very noisy.", vi: "Các cậu bé rất ồn ào." },
+            { en: "Lan isn't in the kitchen.", vi: "Lan không có trong bếp." },
+            { en: "Mr Johnson is our math teacher.", vi: "Thầy Johnson là giáo viên toán của chúng tôi." },
+            { en: "The cook is very busy today.", vi: "Đầu bếp hôm nay rất bận rộn." },
+            { en: "Is the cat on the sofa? No, it isn't.", vi: "Con mèo có ở trên ghế sofa không? Không." },
+            { en: "There are some bananas on the table.", vi: "Có vài quả chuối trên bàn." },
+            { en: "What is your brother’s name?", vi: "Tên anh trai/em trai của bạn là gì?" },
+            { en: "The man’s car is new and shiny.", vi: "Chiếc ô tô của người đàn ông mới và sáng bóng." },
+            { en: "This tea is too sweet for me.", vi: "Trà này quá ngọt đối với tôi." },
+            { en: "Apples are my favourite fruit.", vi: "Táo là loại trái cây yêu thích của tôi." },
+            { en: "When is your next lesson?", vi: "Khi nào là tiết học tiếp theo của bạn?" },
+            { en: "Olivia is a talented dancer.", vi: "Olivia là một vũ công tài năng." },
+            { en: "Mark isn't from London.", vi: "Mark không phải đến từ London." },
+            { en: "Ben is in the library.", vi: "Ben đang ở trong thư viện." },
+            { en: "What are the students writing?", vi: "Các học sinh đang viết gì?" },
+            { en: "Kelly is cleaning the floor.", vi: "Kelly đang lau sàn." },
+            { en: "Why are they late again?", vi: "Tại sao họ lại đến muộn nữa?" },
+            { en: "They are watching TV in the living room.", vi: "Họ đang xem TV trong phòng khách." },
+            { en: "My parents aren't rich.", vi: "Bố mẹ tôi không giàu." },
+            { en: "The children are playing football.", vi: "Những đứa trẻ đang chơi bóng đá." },
+            { en: "Ella is feeding her cat.", vi: "Ella đang cho mèo của cô ấy ăn." },
+            { en: "Where is your backpack?", vi: "Ba lô của bạn ở đâu?" },
+            { en: "David and Sam aren't busy.", vi: "David và Sam không bận." },
+            { en: "What is her favourite subject?", vi: "Môn học yêu thích của cô ấy là gì?" },
+            { en: "You and I are good teammates.", vi: "Bạn và tôi là đồng đội tốt." },
+            { en: "Julia isn't an actress.", vi: "Julia không phải là một nữ diễn viên." },
+            { en: "My new teacher is from Australia.", vi: "Giáo viên mới của tôi đến từ Úc." },
+            { en: "Chris is my online friend.", vi: "Chris là bạn trực tuyến của tôi." },
+            { en: "There aren't any apples left.", vi: "Không còn quả táo nào." },
+            { en: "What are they doing now?", vi: "Bây giờ họ đang làm gì?" },
+            { en: "Seoul is the capital of South Korea.", vi: "Seoul là thủ đô của Hàn Quốc." },
+            { en: "James is a photographer.", vi: "James là một nhiếp ảnh gia." },
+            { en: "Lily and Anna aren't sisters.", vi: "Lily và Anna không phải là chị em." },
+            { en: "What time is the next train?", vi: "Mấy giờ thì chuyến tàu tiếp theo đến?" },
+            { en: "The boy’s shoes aren't dirty.", vi: "Đôi giày của cậu bé không bẩn." },
+            { en: "What colour are your pencils? Green.", vi: "Bút chì của bạn màu gì? Màu xanh lá." },
+            { en: "The table is made of wood.", vi: "Cái bàn được làm bằng gỗ." },
+            { en: "Emma’s brother is very friendly.", vi: "Anh trai/em trai của Emma rất thân thiện." },
+            { en: "Why is your friend upset?", vi: "Tại sao bạn của bạn lại buồn?" },
+            { en: "Some bottles are on the floor.", vi: "Một số chai đang ở trên sàn." },
+            
+            // --- Second Set of New Sentences (56 total) ---
+            { en: "Tom and his friends are at the bus stop.", vi: "Tom và bạn bè đang ở trạm xe buýt." },
+            { en: "My aunt is a nurse.", vi: "Dì/cô của tôi là một y tá." },
+            { en: "The keys are on the table.", vi: "Chìa khóa đang ở trên bàn." },
+            { en: "We are very busy this morning.", vi: "Sáng nay chúng tôi rất bận." },
+            { en: "That shop isn't open on Sunday.", vi: "Cửa hàng đó không mở cửa vào Chủ nhật." },
+            { en: "The students are from Japan.", vi: "Các học sinh đến từ Nhật Bản." },
+            { en: "I am very thirsty.", vi: "Tôi rất khát." },
+            { en: "My cousins aren't from England.", vi: "Các anh chị em họ của tôi không phải đến từ Anh." },
+            { en: "Your dog isn't very big.", vi: "Con chó của bạn không lớn lắm." },
+            { en: "Are they ready for the trip? Yes, they are.", vi: "Họ đã sẵn sàng cho chuyến đi chưa? Rồi." },
+            { en: "Where is the nearest bank?", vi: "Ngân hàng gần nhất ở đâu?" },
+            { en: "These apples are very fresh.", vi: "Những quả táo này rất tươi." },
+            { en: "Some boys are playing in the yard.", vi: "Một số cậu bé đang chơi trong sân." },
+            { en: "The soup is delicious.", vi: "Món súp này rất ngon." },
+            { en: "Liam isn't a musician.", vi: "Liam không phải là một nhạc sĩ." },
+            { en: "We aren't at the cinema.", vi: "Chúng tôi không ở rạp chiếu phim." },
+            { en: "The men are very strong.", vi: "Những người đàn ông rất khỏe." },
+            { en: "Huong isn't my classmate.", vi: "Hương không phải là bạn cùng lớp của tôi." },
+            { en: "Mr Carter is a famous writer.", vi: "Ông Carter là một nhà văn nổi tiếng." },
+            { en: "The waiter is polite and friendly.", vi: "Người phục vụ lịch sự và thân thiện." },
+            { en: "Is the sandwich on the plate? No, it isn't.", vi: "Bánh sandwich có ở trên đĩa không? Không." },
+            { en: "There are some people outside.", vi: "Có vài người ở bên ngoài." },
+            { en: "What is your phone number?", vi: "Số điện thoại của bạn là gì?" },
+            { en: "The baby's eyes are blue.", vi: "Mắt em bé màu xanh lam." },
+            { en: "This juice is too sour.", vi: "Nước ép này quá chua." },
+            { en: "Grapes are purple or green.", vi: "Nho có màu tím hoặc xanh lá." },
+            { en: "When is your father’s birthday?", vi: "Khi nào là sinh nhật của bố bạn?" },
+            { en: "Sara is a very good student.", vi: "Sara là một học sinh rất giỏi." },
+            { en: "John isn't from Brazil.", vi: "John không phải đến từ Brazil." },
+            { en: "Mia is in her bedroom.", vi: "Mia đang ở trong phòng ngủ của cô ấy." },
+            { en: "What are the children drawing?", vi: "Những đứa trẻ đang vẽ gì?" },
+            { en: "Paul is helping his mother.", vi: "Paul đang giúp mẹ của mình." },
+            { en: "Why are you late again?", vi: "Tại sao bạn lại đến muộn nữa?" },
+            { en: "They are eating lunch together.", vi: "Họ đang ăn trưa cùng nhau." },
+            { en: "The teacher isn't angry.", vi: "Giáo viên không giận." },
+            { en: "The boys are near the river.", vi: "Các cậu bé đang ở gần con sông." },
+            { en: "Emma is cleaning her shoes.", vi: "Emma đang lau giày." },
+            { en: "Where is your sister?", vi: "Chị/em gái của bạn ở đâu?" },
+            { en: "Mark and Lily aren't classmates.", vi: "Mark và Lily không phải là bạn cùng lớp." },
+            { en: "What is her favourite hobby?", vi: "Sở thích yêu thích của cô ấy là gì?" },
+            { en: "You and I are in the same team.", vi: "Bạn và tôi ở cùng một đội." },
+            { en: "Sandy isn't an artist.", vi: "Sandy không phải là một nghệ sĩ." },
+            { en: "My PE teacher is very tall.", vi: "Giáo viên thể dục của tôi rất cao." },
+            { en: "Helen is my class monitor.", vi: "Helen là lớp trưởng của tôi." },
+            { en: "There aren't any students in the hall.", vi: "Không có học sinh nào trong hội trường." },
+            { en: "What are they talking about?", vi: "Họ đang nói về cái gì?" },
+            { en: "Bangkok is a busy city.", vi: "Bangkok là một thành phố bận rộn." },
+            { en: "Patrick is an electrician.", vi: "Patrick là một thợ điện." },
+            { en: "Sue and Peter aren't at the party.", vi: "Sue và Peter không có mặt tại bữa tiệc." },
+            { en: "What time is your train?", vi: "Mấy giờ thì tàu của bạn chạy?" },
+            { en: "The girl’s eyes aren't brown.", vi: "Mắt của cô gái không phải màu nâu." },
+            { en: "What colour are your gloves? White.", vi: "Găng tay của bạn màu gì? Màu trắng." },
+            { en: "The bus is full of people.", vi: "Chiếc xe buýt đầy người." },
+            { en: "Jack’s mother is very kind.", vi: "Mẹ của Jack rất tốt bụng." },
+            { en: "Why is your bedroom messy?", vi: "Tại sao phòng ngủ của bạn lại bừa bộn?" },
+            { en: "Some notebooks are on the shelf.", vi: "Một số cuốn sổ đang ở trên kệ." }
+        ];
+        let playerName = '';
+        let incorrectAnswers = [];
+        let currentSentenceIndex = 0;
+        let completedCount = 0;
+        let isPlaying = false;
+        let playCount = 0; // Tracks number of times sentence is played
+        let playTimeout;
+        let wrongAttempts = 0;
+        const TOTAL_SENTENCES = sentences.length;
+
+        // Utility to shuffle an array (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Function to split sentence into words and scramble them
+        function getScrambledWords(sentence) {
+            // Re-splitting by space is the simplest, most robust method for this game style.
+            const simpleWords = sentence.split(/\s+/).filter(w => w.length > 0);
+            return shuffleArray(simpleWords);
+        }
+
+        // Renders the clickable word tiles
+        function renderWordTiles(scrambledWords) {
+            const sourceContainer = document.getElementById('source-container');
+            sourceContainer.innerHTML = ''; // Clear previous tiles
+
+            scrambledWords.forEach(word => {
+                const tile = document.createElement('div');
+                tile.className = 'word-tile';
+                tile.textContent = word;
+                tile.setAttribute('data-word', word);
+                tile.onclick = () => moveWord(tile);
+                sourceContainer.appendChild(tile);
+            });
+        }
+
+        // Moves a word tile between source and target containers
+        function moveWord(tile) {
+            const parent = tile.parentNode;
+            const targetContainer = document.getElementById('target-container');
+            const sourceContainer = document.getElementById('source-container');
+
+            if (parent.id === 'source-container') {
+                // Move to target
+                targetContainer.appendChild(tile);
+            } else if (parent.id === 'target-container') {
+                // Move back to source
+                sourceContainer.appendChild(tile);
+            }
+            document.getElementById('result').textContent = 'Nghe và xếp từ. (Listen and reorder.)';
+            document.getElementById('result').style.color = 'var(--text-color)';
+        }
+        
+        // Moves all words back to the source container
+        function clearWords() {
+            const targetContainer = document.getElementById('target-container');
+            const sourceContainer = document.getElementById('source-container');
+            
+            // Collect all tiles from the target container
+            const tilesToMove = Array.from(targetContainer.querySelectorAll('.word-tile'));
+            
+            // Move them to the source container
+            tilesToMove.forEach(tile => sourceContainer.appendChild(tile));
+        }
+
+        // Function to show random floating bubbles/particles
+        function showBubbleEffect() {
+            const container = document.getElementById('effect-container');
+            for (let i = 0; i < 25; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'particle';
+                container.appendChild(bubble);
+
+                const size = Math.random() * 30 + 10;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}vw`;
+                bubble.style.setProperty('--x-end', `${(Math.random() - 0.5) * 200}px`);
+                bubble.style.background = `hsla(${Math.random() * 360}, 70%, 80%, 0.5)`;
+
+                const animation = bubble.animate([
+                    { bottom: '-50px', opacity: 1 },
+                    { bottom: '100vh', opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 4000,
+                    easing: 'ease-in-out',
+                    delay: Math.random() * 500
+                });
+
+                animation.onfinish = () => bubble.remove();
+            }
+        }
+
+        // Plays the current sentence
+        function playSentence() {
+            if (isPlaying) return;
+            if (sentences[currentSentenceIndex]) {
+                isPlaying = true;
+                const utterance = new SpeechSynthesisUtterance(sentences[currentSentenceIndex].en);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+
+                utterance.onend = () => {
+                     isPlaying = false;
+                     playCount++;
+                     // Play again if it's less than 2 times
+                    if (playCount < 2) {
+                        playTimeout = setTimeout(playSentence, 1000); 
+                    }
+                };
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Stops all current speech
+        function stopSpeech() {
+            speechSynthesis.cancel();
+            isPlaying = false;
+            if (playTimeout) clearTimeout(playTimeout);
+        }
+        
+        // Utility to remove extra spaces that might occur from the split/join process for comparison
+        const normalizeSentence = (str) => str.replace(/\s+/g, ' ').trim();
+
+        // Main function to check the user's answer
+        function checkAnswer() {
+            const checkBtn = document.getElementById('checkBtn');
+            if (checkBtn.disabled) return;
+            
+            const targetContainer = document.getElementById('target-container');
+            const result = document.getElementById('result');
+            const currentSentence = sentences[currentSentenceIndex];
+            
+            // 1. Get the user's assembled sentence
+            const userWords = Array.from(targetContainer.querySelectorAll('.word-tile')).map(tile => tile.textContent);
+            const userSentence = userWords.join(' ');
+            
+            // 2. Prepare sentences for comparison (case/space insensitive)
+            // Fix apostrophes and contractions for accurate comparison
+            const cleanSentence = (str) => str.replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
+
+            const normalizedUserSentence = cleanSentence(userSentence).toLowerCase();
+            const normalizedCorrectSentence = cleanSentence(currentSentence.en).toLowerCase();
+            
+            if (normalizedUserSentence === normalizedCorrectSentence) {
+                stopSpeech();
+                checkBtn.disabled = true;
+                document.getElementById('clearBtn').disabled = true;
+                document.getElementById('playSoundBtn').disabled = true;
+                result.textContent = "Chính xác! (Correct!) 🎉";
+                result.style.color = 'var(--success-color)';
+                showBubbleEffect();
+                
+                // Only count the score if the user got it right before running out of attempts
+                if (wrongAttempts < 3) {
+                    completedCount++;
+                    document.getElementById('score-counter').textContent = `Điểm: ${completedCount}`;
+                }
+                wrongAttempts = 0;
+
+                setTimeout(() => {
+                    currentSentenceIndex++;
+                    if (currentSentenceIndex >= TOTAL_SENTENCES) {
+                        showEndGameScreen();
+                    } else {
+                        updateGameScreen();
+                        // Auto play the next sentence 2 times
+                        playCount = 0;
+                        playSentence(); 
+                    }
+                }, 2000);
+            } else {
+                wrongAttempts++;
+                result.textContent = `Không đúng, thử lại nhé! (Còn ${3 - wrongAttempts} lần thử)`;
+                result.style.color = 'var(--error-color)';
+
+                if (wrongAttempts >= 3) {
+                    stopSpeech();
+                    
+                    // Get user attempt for mistake review
+                    const attemptedSentence = userWords.length > 0 ? userSentence : 'Bỏ qua (Skipped)';
+
+                    // Add to mistakes list if not already added
+                    if (!incorrectAnswers.some(item => item.en === currentSentence.en)) {
+                        incorrectAnswers.push({...currentSentence, attempted: attemptedSentence});
+                    }
+                    
+                    wrongAttempts = 0;
+                    result.textContent = "Đã hết lượt. Chuyển sang câu tiếp theo... (Moving to next sentence...)";
+                    result.style.color = 'var(--text-color)';
+
+                    setTimeout(() => {
+                        currentSentenceIndex++;
+                        if (currentSentenceIndex >= TOTAL_SENTENCES) {
+                            showEndGameScreen();
+                        } else {
+                            updateGameScreen();
+                            // Auto play the next sentence 2 times
+                            playCount = 0;
+                            playSentence(); 
+                        }
+                    }, 2000);
+                }
+            }
+        }
+
+        // Displays the end game results
+        function showEndGameScreen() {
+            let reviewButtonHTML = '';
+            if (incorrectAnswers.length > 0) {
+                reviewButtonHTML = `<button class="btn-clear" onclick="showReviewModal()">Xem lại lỗi sai (${incorrectAnswers.length})</button>`;
+            }
+            document.getElementById('game-container').innerHTML = `
+                <div class="final-score">
+                    <h2>Trò chơi kết thúc!</h2>
+                    <p>Chúc mừng, ${playerName}! Bạn đã hoàn thành:</p>
+                    <p class="text-3xl font-bold">${completedCount} / ${TOTAL_SENTENCES} câu đúng</p>
+                </div>
+                <div class="button-group">
+                    <button class="btn-check" onclick="resetGame()">Chơi lại (Play Again)</button>
+                    ${reviewButtonHTML}
+                </div>
+            `;
+        }
+
+        // Updates the UI for the new sentence
+        function updateGameScreen() {
+            const currentData = sentences[currentSentenceIndex];
+            
+            // Scramble words for the new sentence
+            const scrambledWords = getScrambledWords(currentData.en);
+            
+            // Clear target and render new source tiles
+            document.getElementById('target-container').innerHTML = '';
+            renderWordTiles(scrambledWords);
+
+            // Update visible elements
+            const translationEl = document.getElementById('vietnamese-translation');
+            if (translationEl) translationEl.textContent = currentData.vi;
+
+            const resultEl = document.getElementById('result');
+            if (resultEl) {
+                resultEl.textContent = 'Nghe và xếp từ. (Listen and reorder.)';
+                resultEl.style.color = 'var(--text-color)';
+            }
+
+            // Update counters and enable buttons
+            document.getElementById('question-counter').textContent = `Câu ${currentSentenceIndex + 1} / ${TOTAL_SENTENCES}`;
+            document.getElementById('score-counter').textContent = `Điểm: ${completedCount}`;
+            document.getElementById('checkBtn').disabled = false;
+            document.getElementById('clearBtn').disabled = false;
+            document.getElementById('playSoundBtn').disabled = false;
+        }
+
+        function showNameError() {
+            const nameErrorEl = document.getElementById('name-error');
+            if (nameErrorEl) {
+                nameErrorEl.textContent = "Vui lòng nhập tên của bạn! (Please enter your name!)";
+            }
+        }
+
+        function clearNameError() {
+            const nameErrorEl = document.getElementById('name-error');
+            if (nameErrorEl) {
+                nameErrorEl.textContent = "";
+            }
+        }
+
+        // Handles name submission and starts the game
+        function submitName() {
+            const nameInput = document.getElementById('playerNameInput');
+            playerName = nameInput.value.trim();
+            if (playerName) {
+                clearNameError();
+                startGame();
+            } else {
+                showNameError();
+            }
+        }
+
+        // Initializes the game screen
+        function startGame() {
+            stopSpeech(); // Stop any previous speech
+            wrongAttempts = 0;
+            currentSentenceIndex = 0;
+            completedCount = 0;
+            incorrectAnswers = [];
+            // Shuffle the entire array to ensure variety on each play-through
+            shuffleArray(sentences);
+            const currentData = sentences[currentSentenceIndex];
+            const scrambledWords = getScrambledWords(currentData.en);
+
+            // Game UI structure
+            document.getElementById('game-container').innerHTML = `
+                <h1>Nghe và Xếp Từ (Luyện Câu Cơ Bản)</h1>
+                <p>Listen, then click the words to form the correct sentence. <span class="instruction-vi">(Nghe, sau đó bấm vào các từ để xếp thành câu đúng.)</span></p>
+                <p id="vietnamese-translation">${currentData.vi}</p>
+                
+                <!-- Target Area for the assembled sentence -->
+                <div id="target-container" class="word-container target-area"></div>
+                
+                <!-- Source Area for the scrambled words -->
+                <div id="source-container" class="word-container source-area"></div>
+
+                <div class="button-group">
+                    <button id="playSoundBtn" class="btn-play" onclick="playSentence()">&#9658; Nghe lại (Replay)</button>
+                    <button id="checkBtn" class="btn-check" onclick="checkAnswer()">Kiểm tra (Check)</button>
+                    <button id="clearBtn" class="btn-clear" onclick="clearWords()">Xóa (Clear)</button>
+                    <button id="resetBtn" class="btn-reset" onclick="resetGame()">Chơi lại (Reset)</button>
+                </div>
+                <div class="progress-display">
+                    <p id="question-counter">Câu ${currentSentenceIndex + 1} / ${TOTAL_SENTENCES}</p>
+                    <p id="score-counter">Điểm: ${completedCount}</p>
+                </div>
+                <p id="result">Nghe và xếp từ. (Listen and reorder.)</p>
+            `;
+            
+            // Render initial tiles
+            renderWordTiles(scrambledWords);
+
+            // Start with 2 automatic plays
+            playCount = 0;
+            playSentence();
+        }
+
+        // Resets the game to the initial state
+        function resetGame() {
+            stopSpeech();
+            document.getElementById('game-container').innerHTML = `
+                <h1>Nghe và Xếp Từ (Luyện Câu Cơ Bản)</h1>
+                <p>Please enter your name to start. (Vui lòng nhập tên của bạn để bắt đầu.)</p>
+                <input type="text" id="playerNameInput" placeholder="Your Name" value="${playerName}">
+                <p id="name-error" class="error-message"></p>
+                <button class="btn-check" onclick="submitName()">Start Game</button>
+            `;
+        }
+
+        // Shows the modal with detailed mistake review
+        function showReviewModal() {
+            const modal = document.getElementById('reviewModal');
+            const list = document.getElementById('mistakeList');
+            list.innerHTML = '';
+
+            incorrectAnswers.forEach(item => {
+                const listItem = document.createElement('li');
+                // Display user's attempted sentence if they tried, otherwise show they skipped.
+                const attemptedText = item.attempted && item.attempted !== 'Bỏ qua (Skipped)' 
+                    ? `Bạn đã xếp: ${item.attempted}` 
+                    : `Bạn đã bỏ qua.`;
+
+                listItem.innerHTML = `
+                    <strong>Đúng (Correct):</strong> ${item.en}<br>
+                    <em>${attemptedText}</em><br>
+                    <em>Nghĩa: ${item.vi}</em>
+                `;
+                list.appendChild(listItem);
+            });
+            modal.style.display = 'flex';
+        }
+
+        function closeReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+
+        // Ensure modal closes on outside click (or escape key)
+        window.onclick = function(event) {
+            const modal = document.getElementById('reviewModal');
+            if (event.target == modal) {
+                closeReviewModal();
+            }
+        }
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                closeReviewModal();
+            }
+        });
+    </script>
+</body>
+</html>
